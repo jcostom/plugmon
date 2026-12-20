@@ -1,10 +1,10 @@
 # plugmon
 
-Lightweight python-based monitoring Etekcity Smart Plug via the VeSync API that fires of a Telegram message when power use drops below a certain level. As of v3.0 removes the dependency on IFTTT!
+Lightweight python-based monitoring of an Etekcity Smart Plug via the VeSync API that fires off a Telegram message when power use drops below a certain level. As of v3.0 removes the dependency on IFTTT!
 
 ## Pull the image
 
-`docker pull jcostom/plugmon`
+`docker pull ghcr.io/jcostom/plugmon`
 
 ## Find your target UUID value
 
@@ -18,7 +18,7 @@ docker run \
     -e PASSWORD='Your VeSync Password' \
     -e TZ='America/New_York' \
     --entrypoint /app/finduuid.py \
-    jcostom/plugmon
+    ghcr.io/jcostom/plugmon
 ```
 
 ## Run the container
@@ -38,7 +38,7 @@ docker run -d \
     -e MYTOKEN=TELEGRAM-BOT-TOKEN-VALUE \
     -e OFFPOWER=1.2 \
     -e ONPOWER=3.0 \
-    jcostom/plugmon
+    ghcr.io/jcostom/plugmon
 ```
 
 The --user parameter consists of the UID:GID pair you'd like to run the container as.
@@ -63,3 +63,16 @@ As of version 3.2, I've moved away from print() for log messages and now use the
 | MYTOKEN | [EMPTY] | YES! |
 | INTERVAL (in seconds) | 300 | NO |
 | DEBUG | 0 | NO |
+
+## Version 4.0
+
+As of 4.0, plugmon talks to VeSync through [pyvesync](https://github.com/webdjoe/pyvesync) 3.x instead of its own API calls. That brings VeSync's current login, account regions outside the US, and the different Etekcity outlet models. The settings are the same as before.
+
+- If the session expires, plugmon logs in again by itself.
+- If VeSync or the plug can't be reached, or the login is rejected, plugmon logs a warning and tries again on the next read instead of exiting.
+- If a Telegram message can't be sent, that's logged; the bot token never appears in the logs.
+- CHATID can be a `@channelname` as well as a number.
+- Every reading is logged only with DEBUG=1; state changes are always logged.
+- The image has a Docker HEALTHCHECK: the container shows as `unhealthy` if it hasn't read the plug successfully for 2 x INTERVAL plus 5 minutes.
+
+If finduuid.py shows a plug with no UUID, use its CID as the UUID setting instead.
